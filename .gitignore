@@ -1,0 +1,19 @@
+# Download separately from Zenodo
+/gnomAD_41_genomes_hg38_filter/*.txt
+/gnomAD_41_genomes_hg38_filter/*.txt.gz
+
+# Historical annotation resources
+/gnomAD_41_genomes_hg38/old/
+
+# Locally decompressed reference
+/exclusion_beds_hg38/union_alldifficultregions.bed6
+
+# Local analysis and temporary files
+*.log
+*.tmp
+*.bak
+.Rhistory
+.RData
+__pycache__/
+.DS_Store
+Thumbs.db
