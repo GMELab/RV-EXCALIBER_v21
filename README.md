@@ -36,7 +36,7 @@ The summary-level allele frequencies derived from publicly available sequencing 
 
 ### **High-level methodological overview:**
 
-RV-EXCALIBER works by instituting **1)** a correction that accounts for the increased variance due to the presence of rare variants in linkage disequilibrium, **2)** an individual-level correction factor (iCF) that accounts for global variations in population substructure and sequencing technology, and **3)** a gene-level correction factor (gCF) that accounts for granular deviations in allele burden bias amongst gene sets.
+RV-EXCALIBER works by instituting **1)** a correction that accounts for the increased variance due to the presence of rare variants in linkage disequilibrium, **2)** an individual-level correction factor (iCF) that accounts for global variations in population substructure and sequencing technology, and **3)** a gene-level correction factor (gCF) that accounts for granular deviations in allele burden bias amongst gene sets. For the case association test with a pathogenicity score, an additional variance component (tau2) is estimated using synonymous variants.
 
 ## Definitions
 
@@ -81,7 +81,7 @@ scripts
 Contains 22 gzip-compressed, per-autosomal-chromosome gnomAD v4.1 genomes annotation files on GRCh38/hg38. These pruned files provide the summary-level gnomAD information used to construct ancestry-specific or ancestry-weighted external comparator rare variant burden matrices.
 
 ### ```/gnomAD_41_genomes_hg38_coverage```
-Contains the GRCh38/hg38 high-coverage coding-region BED resource. A high-coverage coding region is defined as an exon where a read depth of at least 10X was achieved for at least 90% of individuals in the source coverage resource. This file is used when the ```coverage``` input is set to **hcc**.
+Contains the GRCh38/hg38 high-coverage coding-region BED resource derived from gnomAD genomes r3.0.1. A high-coverage coding region is defined as an exon where a read depth of at least 10X was achieved for at least 90% of individuals in the source coverage resource. This file is used when the ```coverage``` input is set to **hcc**.
 
 ### ```/gnomAD_41_genomes_hg38_filter```
 Contains instructions for obtaining the 22 gzip-compressed, per-autosomal-chromosome gnomAD v4.1 genomes FILTER files (```chr1_gnomAD_41_filter.txt.gz``` to ```chr22_gnomAD_41_filter.txt.gz```). This approximately 2.2 GB resource is distributed separately through Zenodo. After downloading, place the files directly inside this directory and keep them compressed; ```gen_RV_matrix.sh``` unzips the file for each chromosome into a temporary copy at run time. Only internal variants listed as ```PASS``` in these files are retained.
@@ -89,11 +89,7 @@ Contains instructions for obtaining the 22 gzip-compressed, per-autosomal-chromo
 ### ```/exclusion_beds_hg38```
 Contains ```union_alldifficultregions.bed6.gz```, the compressed GRCh38/hg38 union mask used to exclude variants located within difficult genomic regions.
 
-After cloning the repository, create the uncompressed BED6 file required by the internal burden-matrix script:
-
-```sh
-gunzip -k exclusion_beds_hg38/union_alldifficultregions.bed6.gz
-```
+The compressed BED6 file is temporarily decompressed by `gen_RV_matrix.sh` during the difficult-region exclusion step. No manual decompression is required.
 
 ### `/pathogenicity_score_sources`
 
@@ -127,28 +123,30 @@ Repeat for the cases with the corresponding paths and dataset name. VCF inputs m
 ## Essential dependencies
 
 RV-EXCALIBER makes use of the following dependencies to prepare the rare variant burden matrices that are used as input for rare variant association testing. Please ensure to have these dependencies downloaded to directories with appropriate read/write privileges.
-| Dependency | Purpose in RV-EXCALIBER &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; | Tested version &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; | Download page | Reference&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; |
+| Dependency | Purpose in RV-EXCALIBER &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; | Version &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; | Download page | Reference&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; |
 | ------ | ------ | ------ | ------ | ------ |
 | **ANNOVAR** | Region and filter-based annotation | version release: 2019-10-24 | https://annovar.openbioinformatics.org/en/latest/user-guide/download/ | Wang K, Li M, Hakonarson H. ANNOVAR: functional annotation of genetic variants from high-throughput sequencing data. Nucleic Acids Res. 2010;38(16):e164. doi:10.1093/nar/gkq603
-| **plink**| Storage and filtering of genetic sequencing data, calculating rare variant burden scores | version 1.9 | https://www.cog-genomics.org/plink/1.9/ | Chang CC, Chow CC, Tellier LC, Vattikuti S, Purcell SM, Lee JJ. Second-generation PLINK: rising to the challenge of larger and richer datasets. Gigascience. 2015;4(1):7. doi:10.1186/s13742-015-0047-8 |
+| **PLINK** | Storage and filtering of genetic sequencing data, calculating rare variant burden scores | version 2.0 | https://www.cog-genomics.org/plink/2.0/ | Chang CC, Chow CC, Tellier LC, Vattikuti S, Purcell SM, Lee JJ. Second-generation PLINK: rising to the challenge of larger and richer datasets. Gigascience. 2015;4(1):7. doi:10.1186/s13742-015-0047-8 |
 | **bedtools2** | Variant and region-based intersection with gnomAD PASS sites and gnomAD high coverage coding sites | version 2.25.0 | https://github.com/arq5x/bedtools2/releases | Quinlan AR and Hall IM, 2010. BEDTools: a flexible suite of utilities for comparing genomic features. Bioinformatics. 26, 6, pp. 841–842 |
 | **The R Project for Statistical Computing** | Statistical analysis | version 3.6.0 "Planting of a Tree" | https://www.r-project.org/ | R Core Team (2019). R: A language and environment for statistical computing. R Foundation for Statistical Computing, Vienna, Austria. URL https://www.R-project.org/ |
 
 ### Essential R packages to be installed
 The following package versions are historical; verify compatibility with your installation. Please select the appropriate CRAN mirror during the install.
-| R package | Tested version | Package install | Reference |
+| R package | Previously tested version | Package install | Reference |
 | ------ | ------ | ------ |------ |
 | ggplot2 | version 3.3.2 | ```install.packages("ggplot2")``` |  H. Wickham. ggplot2: Elegant Graphics for Data Analysis. Springer-Verlag New York, 2016. |
 | dplyr | version 1.0.2 | ```install.packages("dplyr")``` | Hadley Wickham, Romain François, Lionel Henry and Kirill Müller (2020). dplyr: A Grammar of Data Manipulation. R package version 1.0.2. https://CRAN.R-project.org/package=dplyr |
 | data.table | version 1.13.0 | ```install.packages("data.table")``` |   Matt Dowle and Arun Srinivasan (2020). data.table: Extension of `data.frame`. R package version 1.13.0. https://CRAN.R-project.org/package=data.table |
+| reshape2 | Not specified | ```install.packages("reshape2")``` | https://CRAN.R-project.org/package=reshape2 |
+| lme4 | Not specified | ```install.packages("lme4")``` | https://CRAN.R-project.org/package=lme4 |
 
-The dependency versions above are historical. The v2.1 caller uses PLINK2; exact tested v2.1 versions still require confirmation.
+Version information for ANNOVAR, bedtools and R is retained from the previous implementation. RV-EXCALIBER Version 2.1 uses PLINK2.
 
 ## Retained dependency-generated files
 | File name | Dependency | File contents |
 | ------ | ------ | ------ |
-| ```.annovar.output``` | ANNOVAR | Standard output (stdout) from the ```table_annovar.pl``` ANNOVAR script |
-|```.hg38_multianno.txt.gz```| ANNOVAR | Per-variant annotations from refGene, gnomAD v4.1 genomes, and dbNSFP v4.2a databases |
+| ```.hg38_multianno.txt``` | ANNOVAR | Per-variant annotations from refGene, gnomAD v4.1 genomes, and dbNSFP v4.2a databases |
+| ```.hg38_multianno_updated.txt.gz``` | ANNOVAR / RV-EXCALIBER | Per-variant annotations with appended RovHer, PrimateAI3D, and LOFTEE annotations |
 
 ## Definitions of script inputs
 
@@ -169,10 +167,10 @@ This section functions to clearly define the necessary inputs for each RV-EXCALI
 | 5 | ```internal_MAF_threshold``` | Filter | upper-limit minor allele frequency threshold from your internal dataset used to filter variants | single numeric value (e.g. **0.01**) |
 | 6 | ```FUNC_SCORE``` | Filter | pathogenicity score and lower-limit threshold used to select qualifying non-loss-of-function variants, or **SYN_0** for synonymous SNVs only | one ```SCORE_THRESHOLD``` token (e.g. **RovHer_0.15**, **MCAP_0.025**), or **SYN_0** |
 | 7 | ```eth``` | Filter | ethnic group of the comparator gnomAD frequencies | **"nfe"**, **"afr"**, **"sas"**, **"eas"** or **"amr"**, or a weighted mix (e.g. **"nfe90_afr10"**) whose weights add to 100 |
-| 8 | ```coverage``` | Filter | conduct site-based intersection with gnomAD high-coverage coding regions | **"hcc"** for high-coverage coding, or **"rcc"** for regular-coverage coding |
+| 8 | ```coverage``` | Filter | conduct site-based intersection with gnomAD high-coverage coding regions | **"hcc"** for high-coverage coding, or **"rcc"** for regular-coverage coding. The gnomAD annotation files provided in this repository correspond to **"hcc"**; use of **"rcc"** requires the corresponding gnomAD annotation files. |
 | 9 | ```chr``` | Miscellaneous | chromosome of ```internal_dataset``` | single integer from 1 to 22, without the ```chr``` prefix |
-| 10 | ```adjust_type``` | Association test | type of adjustment applied to the gnomAD counts in the association test | **"iCFadjust"** for the controls (iCF only), or **"fulladjust"** for the cases (iCF, then the gCF calculated from the controls) |
-| 11 | ```ranking_file``` | Association test | control iCFadjust summary association file used to calculate the gCF | **NA** when ```adjust_type``` = iCFadjust; full path to the control file when ```adjust_type``` = fulladjust |
+| 10 | ```adjust_type``` | Association test | type of adjustment applied to the gnomAD counts in the association test | **"iCFadjust"** for the controls (iCF only), or **"fulladjust"** for the cases (iCF, followed by gCF calculated from the case counts using gene bins defined by the controls) |
+| 11 | ```ranking_file``` | Association test | control iCFadjust summary association file used to define the gene bins for gCF calculation | **NA** when ```adjust_type``` = iCFadjust; full path to the control file when ```adjust_type``` = fulladjust |
 | 12 | ```syn_file``` | Association test | case SYN_0 summary association file, used to estimate the calibration variance (tau2) added to the case test statistics | **NA** for the controls and for the SYN_0 runs; full path to the case SYN_0 file for the cases with a pathogenicity ```FUNC_SCORE``` |
 | 13 | ```path_to_rvexcaliber``` | Tool & resource path | full path to the cloned ```/RV-EXCALIBER_v21``` directory (see [Download](#download)) | character string (e.g. **/genetics/RV-EXCALIBER_v21**) |
 | 14 | ```annovar``` | Tool & resource path | full path to the directory containing the ANNOVAR perl scripts; refGene, gnomad41_genome and dbnsfp42a must be in its ```/humandb``` directory | character string (e.g. **/genetics/tools/annovar**) |
@@ -209,7 +207,7 @@ Supported pathogenicity scores are `MCAP`, `REVEL`, `PrimateAI3D`, `CADDphred`, 
 The execution script uses `RovHer_0.15` for illustration. Any supported pathogenicity score can be specified through `FUNC_SCORE` using the `SCORE_THRESHOLD` format.
 
 
-Variants that are not classified as loss-of-function variants pass when the selected pathogenicity score is greater than the specified threshold. Candidate loss-of-function variants (`splicing`, `stoploss`, `stopgain`, `frameshift_deletion`, and `frameshift_insertion`) pass only when `LOFTEE_annotation` is `HC` (high confidence); the pathogenicity score is not used for them. Low-confidence (`LC`) and unannotated (`.`) candidate loss-of-function variants do not pass.
+Non-loss-of-function variants pass when they are classified as nonsynonymous SNVs and the selected pathogenicity score is greater than the specified threshold. Candidate loss-of-function variants (`splicing`, `stoploss`, `stopgain`, `frameshift_deletion`, and `frameshift_insertion`) pass only when `LOFTEE_annotation` is `HC` (high confidence); the pathogenicity score is not used for them. Low-confidence (`LC`) and unannotated (`.`) candidate loss-of-function variants do not pass. For internal variants, LOFTEE annotations are obtained from the corresponding chromosome-specific gnomAD annotation file.
 
 ## Preparing the RV-EXCALIBER scripts
 
@@ -254,9 +252,9 @@ coverage="hcc"
 max_jobs=8
 ```
 
-Replace paths and dataset names, select appropriate filter settings and ancestry comparator, and set concurrency to suit available resources.
+Replace paths and dataset names, select appropriate filter settings and ancestry comparator, and set concurrency to suit available resources. Use separate output directories when repeating an analysis with a different `internal_MAF_threshold`, as this threshold is not included in the output file tag.
 
-Prepare the exclusion BED as described above, and ensure all FILTER files and ANNOVAR databases are present.
+Ensure that the compressed exclusion BED, all FILTER files and the required ANNOVAR databases are present.
 
 The executor receives its tool paths as arguments; its header does not need editing.
 
@@ -304,9 +302,10 @@ The association script also provides the following outputs where applicable:
 | SummaryAssociations_allele_filter | TXT | Association results after the gnomAD allele-count filter |
 | GenomicInflationFactor_allele_filter | TXT | Median and 95th-percentile genomic inflation diagnostics |
 | QQPlot_allele_filter | PNG | Quantile-quantile plot |
-| MountainPlot | PNG | Cumulative allele-count differences |
+| MountainPlot | PNG | Cumulative differences between observed and expected allele counts following iCF and iCF + gCF adjustment |
+| tau2 | TXT | Estimated synonymous calibration variance (tau2), associated standard error, mean bias (mu), and calibration diagnostics |
 
-The tau2-adjusted association file includes the calibrated test statistic, P-value, odds ratio, log effect estimate and standard-error estimates.
+The tau2-adjusted association file includes the observed and adjusted expected allele counts, odds ratio, log effect estimate, standard-error estimates, and P-values before and after tau2 calibration.
 
 ## A note on result interpretation
 The genomic inflation factor (GIF) measures the calibration of the distribution of the observed P-values to a null uniform distribution of P-values. While GIF values closer to 1 are desired, the extent of the calibration is largely a function of sample size, variant filtering criteria, and the comparator gnomAD ethnicity.
