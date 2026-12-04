@@ -1089,6 +1089,13 @@ function get_SummaryAssociation {(
     echo -e "\n"
     echo "All 22 chromosomes complete. Running the genome-wide ${adjust_type} association test for ${internal_dataset#chr${chr}_}"
     Rscript ${scripts}/Rscripts/get_iCF_gCF_association_test_rvexcaliber.R ${outdir} ${internal_dataset#chr${chr}_} ${tag} ${adjust_type} ${ranking_file} ${syn_file}
+    # Run 4 only (cases with a pathogenicity FUNC_SCORE, i.e. a syn_file is given): once its association test has
+    # finished, remove the run 1-3 outputs: everything with the SYN_0 tag (runs 1-2) and all controls outputs
+    # (runs 1 and 3). The controls dataset name is taken from the ranking_file name
+    if [[ ${adjust_type} == "fulladjust" && ${syn_file^^} != "NA" ]]; then
+        controls=$(basename ${ranking_file} | sed "s/^rvexcaliber_//; s/_SummaryAssociations_.*//")
+        rm -rf ${outdir}/*_SYN_0_* ${outdir}/*${controls}*
+    fi
 )}
 get_SummaryAssociation
 
