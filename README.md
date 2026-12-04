@@ -274,28 +274,9 @@ Per-chromosome logs are saved under `${outdir}/logs/`.
 
 ## Expected outputs from the RV-EXCALIBER scripts
 
-The pipeline generates variant annotations, filtered variant lists, internal and external rare-variant burden matrices, and gene-based association statistics.
+The pipeline generates variant annotations, filtered variant lists, internal and external rare-variant burden matrices, and gene-based association statistics. Once run 4 is complete, the outputs from runs 1-3 are removed from `outdir`, so only the run 4 outputs remain.
 
-The following examples use gnomAD MAF 0.001, RovHer_0.15, nfe and hcc.
-
-| Run | Dataset | Main association output |
-| --- | --- | --- |
-| 1 | Controls, synonymous | iCFadjust |
-| 2 | Cases, synonymous | iCFgCFadjust |
-| 3 | Controls, functional | iCFadjust |
-| 4 | Cases, functional | iCFgCFadjust and iCFgCFtau2adjust |
-
-Example association filenames:
-
-```text
-rvexcaliber_example_controls_SummaryAssociations_0.001_SYN_0_nfe_hcc_iCFadjust_rvexcaliber_base.txt
-rvexcaliber_example_cases_SummaryAssociations_0.001_SYN_0_nfe_hcc_iCFgCFadjust_rvexcaliber_base.txt
-rvexcaliber_example_controls_SummaryAssociations_0.001_RovHer_0.15_nfe_hcc_iCFadjust_rvexcaliber_base.txt
-rvexcaliber_example_cases_SummaryAssociations_0.001_RovHer_0.15_nfe_hcc_iCFgCFadjust_rvexcaliber_base.txt
-rvexcaliber_example_cases_SummaryAssociations_0.001_RovHer_0.15_nfe_hcc_iCFgCFtau2adjust_rvexcaliber_base.txt
-```
-
-The association script also provides the following outputs where applicable:
+The association script provides the following outputs:
 
 | Output identifier | Format | Description |
 | --- | --- | --- |
